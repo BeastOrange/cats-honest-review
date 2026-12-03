@@ -31,8 +31,19 @@ def write_atomic(target: Path, data: bytes) -> None:
         raise
 
 
+def validate_entry(entry: str) -> None:
+    """Validate that entry is a non-blank single line within 1 to 120 characters."""
+    if not entry.strip():
+        raise ValueError("ENTRY must not be empty or whitespace-only")
+    if "\n" in entry or "\r" in entry or len(entry.splitlines()) != 1:
+        raise ValueError("ENTRY must be a single line without line breaks")
+    if not (1 <= len(entry) <= 120):
+        raise ValueError(f"ENTRY must be 1 to 120 characters, got {len(entry)}")
+
+
 def main() -> None:
-    """Write ENTRY as UTF-8 to /output/entry.txt with a local fallback."""
+    """Validate ENTRY and write it as UTF-8 to /output/entry.txt with fallback."""
+    validate_entry(ENTRY)
     data = ENTRY.encode("utf-8")
     for target in (Path("/output/entry.txt"), Path("output/entry.txt")):
         try:
